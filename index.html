@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>小學數學遊戲</title>
+<meta name="claude:search" content="給國小課堂和家庭使用的數學遊戲選單。可以選九九乘法分組對戰,或是直接撥動時鐘指針的時鐘練習,兩個遊戲都能由老師或家長先設定題目。">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Noto+Sans+TC:wght@500;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff4d6,#1c1a2e);--ink:light-dark(#2a2238,#f4efe6);--muted:light-dark(#5d5470,#bdb6cf);--card:light-dark(#fff,#2a2740);--line:light-dark(#eadfc4,#3d3958);--y:#ffc928;--red:#e5483d;--dk:#2a2238;--green:light-dark(#3f8a20,#7cc65a);--on-green:light-dark(#fff,#10240a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.55 "Noto Sans TC",system-ui,sans-serif}
+a:focus-visible{outline:3px solid var(--y);outline-offset:3px}
+header{background:var(--y);color:var(--dk);padding:14px clamp(16px,4vw,40px)}
+header h1{margin:0;font-weight:900;font-size:clamp(26px,5vw,40px);line-height:1.1}
+header p{margin:4px 0 0;font-weight:500}
+main{max-width:1000px;margin:0 auto;padding:clamp(20px,4vw,40px) clamp(16px,4vw,40px) 40px}
+.games{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:20px}
+.game{display:flex;flex-direction:column;background:var(--card);border:3px solid var(--line);border-radius:24px;overflow:hidden;color:inherit;text-decoration:none;transition:transform .15s,border-color .15s}
+.game:hover{transform:translateY(-3px);border-color:var(--y)}
+@media (prefers-reduced-motion:reduce){.game{transition:none}.game:hover{transform:none}}
+.art{height:170px;display:flex;align-items:center;justify-content:center;gap:8px;overflow:hidden}
+.art.mul{background:var(--y);color:var(--dk)}
+.art.clk{background:light-dark(#d9eddc,#17352a)}
+.art.try{background:light-dark(#ffe1ea,#3a2230)}
+.tile{font-family:"Baloo 2",sans-serif;font-weight:800;background:var(--dk);color:var(--y);border-radius:16px;padding:0 18px;line-height:1.35}
+.tile.big{font-size:clamp(34px,4.6vw,60px)}
+.tile.sm{font-size:clamp(18px,2.4vw,26px);background:#fff;color:var(--dk);transform:rotate(-6deg)}
+.tile.sm+.tile.sm{transform:rotate(5deg)}
+.art svg{width:140px;height:140px}
+.info{padding:18px 22px 22px;display:flex;flex-direction:column;gap:10px;flex:1}
+.info h2{margin:0;font-size:28px;font-weight:900;line-height:1.2}
+.info p{margin:0;color:var(--muted)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;padding:0;margin:0;list-style:none}
+.chips li{background:var(--bg);border-radius:999px;padding:2px 12px;font-size:15px;font-weight:900}
+.go{margin-top:auto;align-self:flex-start;background:var(--dk);color:#fff;border-radius:14px;padding:10px 26px;font-weight:900;font-size:20px}
+.clk .go,.game.c .go{background:var(--green);color:var(--on-green)}
+.game.t .go{background:#d6456f;color:#fff}
+.tip{margin-top:28px;background:var(--card);border:2px solid var(--line);border-radius:18px;padding:16px 20px}
+.tip h2{margin:0 0 6px;font-size:20px;font-weight:900}
+.tip ul{margin:0;padding-left:1.2em;color:var(--muted);font-size:16px}
+</style></head><body>
+<header><h1>小學數學遊戲</h1><p>學完一個單元之後,選喜歡的遊戲來複習。</p></header>
+<main>
+  <div class="games">
+    <a class="game" href="99multiply-pk/?menu=1">
+      <div class="art mul" aria-hidden="true"><span class="tile sm">6×7</span><span class="tile big">9×9</span><span class="tile sm">8×4</span></div>
+      <div class="info">
+        <h2>九九乘法大PK</h2>
+        <p>分組搶答九九乘法,適合教室的觸控電視或白板,也能個人練習。</p>
+        <ul class="chips"><li>2 到 6 組對戰</li><li>老師自訂規則</li><li>作業連結</li></ul>
+        <span class="go">開始玩</span>
+      </div>
+    </a>
+    <a class="game c" href="oclock/?menu=1">
+      <div class="art clk" aria-hidden="true">
+        <svg viewBox="0 0 160 160"><circle cx="80" cy="80" r="70" fill="#fff" stroke="#4f6f62" stroke-width="6"/>
+          <g stroke="#2a2238" stroke-width="4" stroke-linecap="round"><line x1="80" y1="16" x2="80" y2="26"/><line x1="144" y1="80" x2="134" y2="80"/><line x1="80" y1="144" x2="80" y2="134"/><line x1="16" y1="80" x2="26" y2="80"/></g>
+          <line x1="80" y1="80" x2="80" y2="30" stroke="#d9423a" stroke-width="7" stroke-linecap="round"/>
+          <line x1="80" y1="80" x2="112" y2="98" stroke="#2c74c9" stroke-width="10" stroke-linecap="round"/>
+          <circle cx="80" cy="80" r="7" fill="#2a2238"/></svg>
+      </div>
+      <div class="info">
+        <h2>時鐘小旅行</h2>
+        <p>直接拖曳時針和分針。有動手撥撥看(給初學的孩子)、個人練習,也有個人賽、分組賽和接力賽。</p>
+        <ul class="chips"><li>動手撥撥看</li><li>練習與比賽</li><li>作業連結</li></ul>
+        <span class="go">開始玩</span>
+      </div>
+    </a>
+  </div>
+  <section class="tip"><h2>給家長和老師</h2>
+    <ul>
+      <li>這個選單是給老師挑選遊戲用的。家長收到的是老師傳的單一遊戲連結,打開只會看到那一個遊戲,不會有回到選單的按鈕。</li>
+      <li>老師:從這裡進到遊戲設定好,按「產生作業連結」(或「複製這個設定的連結」),把連結傳給家長。</li>
+      <li>想讓孩子學完後自己選遊戲複習,再把這個選單的網址傳給家長就可以。</li>
+      <li>設定和成績都存在這台裝置的瀏覽器裡,換裝置或清除瀏覽資料就不會保留。</li>
+    </ul>
+  </section>
+</main>
+</body></html>
