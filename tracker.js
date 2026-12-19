@@ -13,6 +13,7 @@
 
   // ★ 把 Apps Script 部署後的網址（結尾 /exec）貼在這裡 ★
   var TRACK_URL = '';
+  window.TRACKER_URL = TRACK_URL; // 給老師看板讀取同一個網址
 
   var P = new URLSearchParams(location.search);
   var CLS = (P.get('t') || '').trim().slice(0, 20);

@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>老師打卡看板</title>
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Noto+Sans+TC:wght@500;900&display=swap" rel="stylesheet">
+<script src="../tracker.js"></script>
+<script src="qrcode.js"></script>
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff4d6,#1c1a2e);--ink:light-dark(#2a2238,#f4efe6);--card:light-dark(#fff,#2a2740);--line:light-dark(#eadfc4,#3d3958);--y:#ffc928;--ok:#16a865;--blue:#2d6fe0;--dk:#2a2238}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 16px/1.4 "Noto Sans TC",system-ui,sans-serif}
+header{background:var(--y);color:var(--dk);display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:8px 16px}
+header h1{margin:0;font-size:20px;font-weight:900;flex:1}
+button{font:900 15px/1 "Noto Sans TC",system-ui,sans-serif;border:2px solid var(--dk);background:#fff;color:var(--dk);border-radius:999px;padding:9px 16px;cursor:pointer}
+button.pri{background:var(--dk);color:#fff}
+main{display:grid;grid-template-columns:1fr 380px;gap:16px;padding:16px;align-items:start}
+@media(max-width:900px){main{grid-template-columns:1fr}}
+.card{background:var(--card);border:2px solid var(--line);border-radius:18px;padding:16px}
+.card h2{margin:0 0 10px;font-size:19px;font-weight:900}
+.stat{display:flex;gap:14px;flex-wrap:wrap;align-items:center;margin-bottom:12px;font-weight:900}
+.stat b{font:800 28px/1 "Baloo 2",sans-serif}
+.legend{display:flex;gap:12px;flex-wrap:wrap;font-size:14px;margin:0 0 12px}
+.legend i{display:inline-block;width:14px;height:14px;border-radius:4px;vertical-align:-2px;margin-right:4px;border:2px solid var(--dk)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(78px,1fr));gap:10px}
+.seat{border:3px dashed var(--line);border-radius:16px;min-height:78px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;background:transparent;color:var(--ink);opacity:.55;transition:background .25s,transform .25s}
+.seat .no{font:800 30px/1 "Baloo 2",sans-serif}
+.seat .st{font-size:13px;font-weight:900}
+.seat.in{background:#ffe27a;color:var(--dk);border:3px solid var(--dk);opacity:1}
+.seat.done{background:var(--ok);color:#fff;border:3px solid var(--dk);opacity:1}
+.seat.pop{animation:pop .5s}
+@keyframes pop{40%{transform:scale(1.14)}}
+.waiting{margin:14px 0 0;font-size:15px}
+.waiting b{font-weight:900}
+.qr{display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center}
+.qr img{width:100%;max-width:340px;image-rendering:pixelated;background:#fff;padding:10px;border-radius:12px;border:2px solid var(--line)}
+.qr .cls{font:800 34px/1 "Baloo 2","Noto Sans TC",sans-serif}
+.note{font-size:13px;opacity:.75;margin:0}
+.warn{background:#fff0c2;color:#6a4a00;border:2px solid #e6b800;border-radius:12px;padding:10px 12px;margin:0 0 12px;font-size:14px;font-weight:700}
+.err{background:#ffe1de;color:#8a1d12;border-color:#e5483d}
+.set{display:grid;grid-template-columns:auto 1fr;gap:8px 10px;align-items:center;margin-bottom:10px}
+.set label{font-weight:900;font-size:14px}
+.set input,.set textarea{font:500 15px/1.3 "Noto Sans TC",system-ui,sans-serif;padding:8px 10px;border:2px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);width:100%}
+.set textarea{resize:vertical;min-height:64px;word-break:break-all}
+details summary{cursor:pointer;font-weight:900;margin-bottom:10px}
+</style></head><body>
+<header>
+  <h1>老師打卡看板</h1>
+  <button type="button" id="bReset" title="只計算從現在開始的紀錄">新的一節（清空看板）</button>
+  <button type="button" id="bFull" class="pri">全螢幕</button>
+</header>
+<main>
+  <section class="card" aria-label="打卡狀況">
+    <div id="msg"></div>
+    <div class="stat">
+      <span>已打卡 <b id="nIn">0</b> / <span id="nAll">0</span></span>
+      <span>已傳成績 <b id="nDone">0</b></span>
+    </div>
+    <p class="legend">
+      <span><i style="background:transparent;border-style:dashed;opacity:.6"></i>還沒進來</span>
+      <span><i style="background:#ffe27a"></i>已打卡</span>
+      <span><i style="background:var(--ok)"></i>已傳成績（顯示答對/題數）</span>
+    </p>
+    <div class="grid" id="grid"></div>
+    <p class="waiting" id="waiting"></p>
+  </section>
+
+  <aside>
+    <section class="card qr" aria-label="掃碼進入">
+      <div class="cls" id="clsName">—</div>
+      <img id="qrImg" alt="掃碼進入遊戲" hidden>
+      <p class="note" id="qrNote">先在下方貼上作業連結，QR code 就會出現。</p>
+    </section>
+    <section class="card" style="margin-top:16px">
+      <details id="setBox" open>
+        <summary>設定</summary>
+        <div class="set">
+          <label for="iCls">班級代號</label><input id="iCls" placeholder="例如 301" maxlength="20">
+          <label for="iN">全班人數</label><input id="iN" type="number" min="1" max="60" value="30">
+          <label for="iLink">作業連結</label><textarea id="iLink" placeholder="貼上遊戲裡「產生作業連結」的網址"></textarea>
+        </div>
+        <button type="button" class="pri" id="bApply">套用</button>
+        <p class="note" style="margin-top:10px">設定只存在這台電腦的瀏覽器。換班級時改班級代號再按「套用」。</p>
+      </details>
+    </section>
+  </aside>
+</main>
+
+<script>
+(function(){
+'use strict';
+var $=function(s){return document.querySelector(s)};
+var LS='teacher-board:v1';
+var API=window.TRACKER_URL||'';
+var cfg={cls:'',n:30,link:'',since:{}};
+try{var o=JSON.parse(localStorage.getItem(LS)||'null');if(o)Object.assign(cfg,o)}catch(e){}
+function save(){try{localStorage.setItem(LS,JSON.stringify(cfg))}catch(e){}}
+function startOfToday(){var d=new Date();d.setHours(0,0,0,0);return d.getTime()}
+function sinceOf(cls){return cfg.since[cls]||startOfToday()}
+
+/* ---------- 設定與 QR ---------- */
+function buildLink(){
+  var l=(cfg.link||'').trim(); if(!l||!cfg.cls) return '';
+  var hash='',i=l.indexOf('#'); if(i>=0){hash=l.slice(i);l=l.slice(0,i)}
+  l=l.replace(/([?&])(t|n)=[^&]*/g,'$1').replace(/[?&]+$/,'').replace(/\?&/,'?');
+  l+=(l.indexOf('?')>=0?'&':'?')+'t='+encodeURIComponent(cfg.cls)+'&n='+cfg.n;
+  return l+hash;
+}
+function drawQR(){
+  var url=buildLink(), img=$('#qrImg'), note=$('#qrNote');
+  $('#clsName').textContent=cfg.cls?cfg.cls+' 班':'—';
+  if(!url){img.hidden=true;note.textContent='先在下方設定班級代號並貼上作業連結，QR code 就會出現。';return}
+  try{
+    var qr=qrcode(0,'L');qr.addData(url);qr.make();
+    img.src=qr.createDataURL(4,0);img.hidden=false;
+    note.textContent='小朋友用平板或手機掃描，進入後先選座號。'+(url.length>800?'（連結很長，QR code 較密，掃不到時請把螢幕調亮或靠近一點。）':'');
+  }catch(e){img.hidden=true;note.textContent='連結太長，QR code 做不出來。請先在遊戲裡簡化設定再重新產生作業連結。'}
+}
+function fillInputs(){$('#iCls').value=cfg.cls;$('#iN').value=cfg.n;$('#iLink').value=cfg.link}
+$('#bApply').addEventListener('click',function(){
+  cfg.cls=$('#iCls').value.trim();
+  cfg.n=Math.max(1,Math.min(60,parseInt($('#iN').value,10)||30));
+  cfg.link=$('#iLink').value.trim();
+  save();drawQR();buildGrid();state={};poll();
+  if(cfg.cls&&cfg.link)$('#setBox').open=false;
+});
+
+/* ---------- 座號板 ---------- */
+var state={};   // seat -> 'in' | 'done'
+function buildGrid(){
+  var g=$('#grid');g.innerHTML='';
+  for(var i=1;i<=cfg.n;i++){
+    var d=document.createElement('div');d.className='seat';d.id='s'+i;
+    d.innerHTML='<span class="no">'+i+'</span><span class="st">—</span>';
+    g.appendChild(d);
+  }
+  $('#nAll').textContent=cfg.n;
+  render([]);
+}
+function render(rows){
+  var by={};
+  rows.forEach(function(r){
+    var s=by[r.seat]||(by[r.seat]={in:false,scores:[]});
+    s.in=true;
+    if(r.type==='練習')s.scores.push(r);
+  });
+  var nIn=0,nDone=0,waiting=[];
+  for(var i=1;i<=cfg.n;i++){
+    var el=$('#s'+i);if(!el)continue;
+    var s=by[String(i)],st='',cls='seat',label='—';
+    if(s){
+      nIn++;
+      if(s.scores.length){
+        nDone++;st='done';
+        s.scores.sort(function(a,b){return b.t-a.t});
+        var r=s.scores[0];
+        label=(r.total!==''&&r.total!=null?r.right+'/'+r.total:'已傳')+(s.scores.length>1?' ×'+s.scores.length:'');
+      }else{st='in';label='已打卡'}
+    }else waiting.push(i);
+    cls+=st?' '+st:'';
+    if(state[i]!==st&&state[i]!==undefined&&st)cls+=' pop';
+    state[i]=st;
+    el.className=cls;el.lastChild.textContent=label;
+  }
+  $('#nIn').textContent=nIn;$('#nDone').textContent=nDone;
+  $('#waiting').innerHTML=waiting.length&&waiting.length<=cfg.n?'還沒進來（'+waiting.length+' 人）：<b>'+waiting.join('、')+'</b>':(nIn?'全班都進來了 🎉':'');
+}
+
+/* ---------- 讀取試算表 ---------- */
+var busy=false;
+function msg(text,err){$('#msg').innerHTML=text?'<p class="warn'+(err?' err':'')+'">'+text+'</p>':''}
+function poll(){
+  if(!API){msg('還沒設定試算表網址：請先把 Apps Script 的 /exec 網址填進 tracker.js 的 TRACK_URL。',true);return}
+  if(!cfg.cls){msg('請先在右側設定班級代號。');return}
+  if(busy)return;busy=true;
+  fetch(API+'?cls='+encodeURIComponent(cfg.cls)+'&since='+sinceOf(cfg.cls),{cache:'no-store'})
+    .then(function(r){return r.json()})
+    .then(function(j){busy=false;if(!j||!j.ok)throw 0;msg('');render(j.rows||[])})
+    .catch(function(){busy=false;msg('讀不到試算表。請確認 Apps Script 已更新成含 doGet 的新版本並重新部署，網路也要正常。',true)});
+}
+setInterval(function(){if(!document.hidden)poll()},5000);
+document.addEventListener('visibilitychange',function(){if(!document.hidden)poll()});
+
+$('#bReset').addEventListener('click',function(){
+  if(!cfg.cls)return;
+  if(!confirm('要開始新的一節嗎？看板會清空，只計算現在之後的紀錄（試算表裡的資料不會刪除）。'))return;
+  cfg.since[cfg.cls]=Date.now();save();state={};render([]);poll();
+});
+$('#bFull').addEventListener('click',function(){
+  var d=document.documentElement;
+  if(document.fullscreenElement)document.exitFullscreen();else if(d.requestFullscreen)d.requestFullscreen();
+});
+
+fillInputs();drawQR();buildGrid();
+if(cfg.cls&&cfg.link)$('#setBox').open=false;
+poll();
+})();
+</script>
+</body></html>
