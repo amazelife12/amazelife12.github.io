@@ -12,7 +12,7 @@
   'use strict';
 
   // ★ 把 Apps Script 部署後的網址（結尾 /exec）貼在這裡 ★
-  var TRACK_URL = '';
+  var TRACK_URL = 'https://script.google.com/macros/s/AKfycbwE9jiqXt0LC6zY1sXCqL_J9LvNOQQNMOVkUq3piPWxgbatJdp9q09Yu3c8qSlLEd3w_w/exec';
   window.TRACKER_URL = TRACK_URL; // 給老師看板讀取同一個網址
 
   var P = new URLSearchParams(location.search);
