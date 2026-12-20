@@ -160,7 +160,8 @@
       total: o.total == null ? '' : o.total,
       acc: o.acc == null ? '' : o.acc,
       pts: o.pts == null ? '' : o.pts,
-      seconds: o.seconds == null ? '' : o.seconds
+      seconds: o.seconds == null ? '' : o.seconds,
+      misses: (o.misses || []).slice(0, 30).map(function (x) { return String(x).replace(/[；\n]/g, ' ').trim().slice(0, 60); }).join('；')
     };
   }
 
