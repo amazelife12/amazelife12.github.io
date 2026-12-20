@@ -12,7 +12,7 @@
   'use strict';
 
   // ★ 把 Apps Script 部署後的網址（結尾 /exec）貼在這裡 ★
-  var TRACK_URL = 'https://script.google.com/macros/s/AKfycbwE9jiqXt0LC6zY1sXCqL_J9LvNOQQNMOVkUq3piPWxgbatJdp9q09Yu3c8qSlLEd3w_w/exec';
+  var TRACK_URL = 'https://script.google.com/macros/s/AKfycbxhzlmwDoqfI9-qYuOPY_NnmEh5qmpbv9zBDGN2W6TEY_gd8s0d0wfEQMLYSrLxH9YJeg/exec';
   window.TRACKER_URL = TRACK_URL; // 給老師看板讀取同一個網址
 
   var P = new URLSearchParams(location.search);
@@ -83,10 +83,12 @@
 
   function buildBadge() {
     if (badge) badge.remove();
+    // 右下角小圓鈕：只顯示座號，點一下可更換，不遮到遊戲上方的按鈕
     badge = mk('button',
-      'position:fixed;top:8px;right:8px;z-index:9000;border:2px solid #2a2238;background:#ffc928;color:#2a2238;border-radius:999px;padding:6px 14px;font:900 15px/1.2 "Noto Sans TC",system-ui,sans-serif;cursor:pointer;opacity:.92',
-      '座號 ' + seat + '・換');
+      'position:fixed;right:10px;bottom:calc(10px + env(safe-area-inset-bottom,0px));z-index:9000;width:44px;height:44px;padding:0;border:2px solid #2a2238;background:#ffc928;color:#2a2238;border-radius:50%;font:800 18px/1 "Baloo 2","Noto Sans TC",system-ui,sans-serif;cursor:pointer;opacity:.88;box-shadow:0 2px 6px rgba(0,0,0,.3)',
+      seat);
     badge.type = 'button';
+    badge.setAttribute('aria-label', '座號 ' + seat + '，點此更換');
     badge.addEventListener('click', function () { openPicker(true); });
     document.body.appendChild(badge);
   }
